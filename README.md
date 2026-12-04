@@ -71,7 +71,7 @@ O protótipo agora mantém por até **0,12 segundo** um comando de salto feito q
 
 A regra foi incluída em `Player.cs`, com testes xUnit em `JumpBufferTests.cs` cobrindo salto imediato, janela válida, expiração, atualização de tempo zero, estados inválidos e preservação do estado se houver overflow da física. A velocidade e a gravidade originais não foram alteradas.
 
-**Limite:** trata-se de *jump buffering*, não de *coyote time* (saltar após sair da borda). O jogo segue como simulação de console, sem renderização interativa ou controles completos de plataforma.
+**Limite:** trata-se de *jump buffering*, não de *coyote time* (saltar após sair da borda). A cada quadro de física, o contato precisa ser confirmado novamente. Se o personagem saiu da borda, apertar salto no ar registra o comando, mas não provoca um salto imediato. O jogo segue como simulação de console, sem renderização interativa ou controles completos de plataforma.
 
 ## Validação e manutenção
 

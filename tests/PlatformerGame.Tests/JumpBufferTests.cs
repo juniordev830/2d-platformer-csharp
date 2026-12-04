@@ -62,6 +62,57 @@ namespace PlatformerGame.Tests
         }
 
         [Fact]
+        public void WalkingOffPlatformDoesNotLeaveASecondJumpAvailable()
+        {
+            var player = new Player(10f, 0f);
+            var previousBottom = player.BoundingBox.Bottom;
+            player.ApplyGravity(0.2f);
+            Assert.True(player.TryLandOn(in Platform, previousBottom));
+            Assert.True(player.IsGrounded);
+
+            player.MoveHorizontal(1f, 0.5f);
+            previousBottom = player.BoundingBox.Bottom;
+            player.ApplyGravity(0.05f);
+            Assert.False(player.TryLandOn(in Platform, previousBottom));
+            Assert.False(player.IsGrounded);
+
+            var fallingSpeed = player.Velocity.Y;
+            player.Jump();
+            Assert.True(fallingSpeed > 0f);
+            Assert.Equal(fallingSpeed, player.Velocity.Y);
+            Assert.True(player.HasBufferedJump);
+        }
+
+        [Fact]
+        public void StandingStillReestablishesSupportEveryFrame()
+        {
+            var player = new Player(10f, 0f);
+            var previousBottom = player.BoundingBox.Bottom;
+            player.ApplyGravity(0.2f);
+            Assert.True(player.TryLandOn(in Platform, previousBottom));
+
+            previousBottom = player.BoundingBox.Bottom;
+            player.ApplyGravity(0.05f);
+            Assert.True(player.TryLandOn(in Platform, previousBottom));
+            Assert.True(player.IsGrounded);
+            Assert.Equal(0f, player.Velocity.Y);
+            Assert.Equal(Platform.Y, player.BoundingBox.Bottom, 3);
+        }
+
+        [Fact]
+        public void ZeroOrRejectedFrameDoesNotClearSupport()
+        {
+            var player = new Player(10f, 0f);
+            var previousBottom = player.BoundingBox.Bottom;
+            player.ApplyGravity(0.2f);
+            Assert.True(player.TryLandOn(in Platform, previousBottom));
+            player.ApplyGravity(0f);
+            Assert.True(player.IsGrounded);
+            Assert.Throws<OverflowException>(() => player.ApplyGravity(float.MaxValue));
+            Assert.True(player.IsGrounded);
+        }
+
+        [Fact]
         public void FailedPhysicsUpdateDoesNotConsumePendingInput()
         {
             var player = new Player(10f, 0f);

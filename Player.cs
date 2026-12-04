@@ -85,6 +85,8 @@ namespace PlatformerGame
             // Consume the buffer only after physics has passed its overflow
             // checks; a rejected frame must not change the player state.
             _jumpBufferRemaining = MathF.Max(0f, _jumpBufferRemaining - deltaTime);
+            // Support belongs to the current frame and is restored only by a landing.
+            IsGrounded = false;
             Velocity = new Vector2D(Velocity.X, nextVelocityY);
             Position = new Vector2D(Position.X, nextY);
             // Use CreateUnchecked since nextY/Position.X are validated finite and Width/Height are positive constants.

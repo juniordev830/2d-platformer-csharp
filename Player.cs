@@ -97,16 +97,41 @@ namespace PlatformerGame
         /// <summary>Resolve a landing on a platform when the player's feet cross its top.</summary>
         public bool TryLandOn(in Rect platform, float previousBottom)
         {
-            if (Velocity.Y < 0f || previousBottom > platform.Y || _boundingBox.Bottom < platform.Y)
+            if (!CanLandOn(in platform, previousBottom)) return false;
+
+            LandOn(in platform);
+            return true;
+        }
+
+        /// <summary>Resolve only the first platform crossed while falling, regardless of collection order.</summary>
+        public bool TryLandOnFirst(ReadOnlySpan<Rect> platforms, float previousBottom)
+        {
+            var first = -1;
+            for (var i = 0; i < platforms.Length; i++)
             {
-                return false;
+                ref readonly var platform = ref platforms[i];
+                if (CanLandOn(in platform, previousBottom) &&
+                    (first < 0 || platform.Y < platforms[first].Y))
+                {
+                    first = i;
+                }
             }
 
-            if (_boundingBox.Right <= platform.X || _boundingBox.X >= platform.Right)
-            {
-                return false;
-            }
+            if (first < 0) return false;
 
+            LandOn(in platforms[first]);
+            return true;
+        }
+
+        private bool CanLandOn(in Rect platform, float previousBottom) =>
+            Velocity.Y >= 0f &&
+            previousBottom <= platform.Y &&
+            _boundingBox.Bottom >= platform.Y &&
+            _boundingBox.Right > platform.X &&
+            _boundingBox.X < platform.Right;
+
+        private void LandOn(in Rect platform)
+        {
             Position = new Vector2D(Position.X, platform.Y - Height);
             Velocity = new Vector2D(Velocity.X, 0f);
             // Use CreateUnchecked since platform bounds and player coordinates are already finite and valid.
@@ -118,7 +143,6 @@ namespace PlatformerGame
                 // platform's top (avoids teleporting below the surface).
                 Jump();
             }
-            return true;
         }
     }
 }

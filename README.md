@@ -42,6 +42,8 @@ dotnet build
 dotnet run --project PlatformerGame.csproj
 ```
 
+A simulação de console inclui duas plataformas sobrepostas em altura. Quando os pés cruzam ambas no mesmo quadro de queda, o personagem pousa na primeira superfície cruzada, independentemente da ordem das plataformas. Uma plataforma sem sobreposição horizontal não impede o pouso na seguinte.
+
 ## Como executar os testes
 
 ```bash

@@ -12,6 +12,7 @@ namespace PlatformerGame
         private const float Height = 30f;
 
         private Rect _boundingBox;
+        private Rect _supportingPlatform;
         private float _jumpBufferRemaining;
 
         public Vector2D Position { get; private set; }
@@ -64,6 +65,11 @@ namespace PlatformerGame
 
             Position = new Vector2D(nextX, Position.Y);
             _boundingBox = Rect.CreateUnchecked(Position.X, Position.Y, Width, Height);
+            // Horizontal movement can leave the last resolved support before the next gravity update.
+            if (IsGrounded && !OverlapsHorizontally(in _supportingPlatform))
+            {
+                IsGrounded = false;
+            }
         }
 
         public void ApplyGravity(float deltaTime)
@@ -127,6 +133,9 @@ namespace PlatformerGame
             Velocity.Y >= 0f &&
             previousBottom <= platform.Y &&
             _boundingBox.Bottom >= platform.Y &&
+            OverlapsHorizontally(in platform);
+
+        private bool OverlapsHorizontally(in Rect platform) =>
             _boundingBox.Right > platform.X &&
             _boundingBox.X < platform.Right;
 
@@ -136,6 +145,7 @@ namespace PlatformerGame
             Velocity = new Vector2D(Velocity.X, 0f);
             // Use CreateUnchecked since platform bounds and player coordinates are already finite and valid.
             _boundingBox = Rect.CreateUnchecked(Position.X, Position.Y, Width, Height);
+            _supportingPlatform = platform;
             IsGrounded = true;
             if (_jumpBufferRemaining > 0f)
             {

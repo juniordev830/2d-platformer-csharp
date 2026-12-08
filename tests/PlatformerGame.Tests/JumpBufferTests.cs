@@ -83,6 +83,51 @@ namespace PlatformerGame.Tests
             Assert.True(player.HasBufferedJump);
         }
 
+        [Theory]
+        [InlineData(0.35f, true)]
+        [InlineData(0.375f, false)]
+        [InlineData(0.5f, false)]
+        public void HorizontalMoveRechecksSupportBeforeSameFrameJump(float step, bool grounded)
+        {
+            var player = new Player(10f, 0f);
+            var previousBottom = player.BoundingBox.Bottom;
+            player.ApplyGravity(0.2f);
+            Assert.True(player.TryLandOnFirst(new[] { Platform }, previousBottom));
+
+            var surfaceY = player.Position.Y;
+            player.MoveHorizontal(1f, step);
+
+            Assert.Equal(grounded, player.IsGrounded);
+            Assert.Equal(surfaceY, player.Position.Y);
+            Assert.Equal(0f, player.Velocity.Y);
+            player.Jump();
+
+            Assert.Equal(!grounded, player.HasBufferedJump);
+            Assert.Equal(grounded, player.Velocity.Y < 0f);
+        }
+
+        [Fact]
+        public void RejectedMovePreservesSupportAndReturningNeedsALanding()
+        {
+            var player = new Player(10f, 0f);
+            var previousBottom = player.BoundingBox.Bottom;
+            player.ApplyGravity(0.2f);
+            Assert.True(player.TryLandOn(in Platform, previousBottom));
+            var supportedPosition = player.Position;
+            Assert.Throws<OverflowException>(() => player.MoveHorizontal(1f, float.MaxValue));
+            Assert.Equal(supportedPosition, player.Position);
+            Assert.True(player.IsGrounded);
+
+            player.MoveHorizontal(1f, 0.5f);
+            player.Jump();
+            player.MoveHorizontal(-1f, 0.5f);
+            Assert.False(player.IsGrounded);
+            Assert.True(player.HasBufferedJump);
+            Assert.True(player.TryLandOn(in Platform, player.BoundingBox.Bottom));
+            Assert.False(player.HasBufferedJump);
+            Assert.True(player.Velocity.Y < 0f);
+        }
+
         [Fact]
         public void StandingStillReestablishesSupportEveryFrame()
         {

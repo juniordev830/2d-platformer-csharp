@@ -42,6 +42,13 @@ dotnet build
 dotnet run --project PlatformerGame.csproj
 ```
 
+Sem argumentos, são exibidos oito quadros. Para observar outro intervalo, passe
+`--frames N` com um número de 1 a 600; use `--help` para ver a sintaxe.
+
+```bash
+dotnet run --project PlatformerGame.csproj -- --frames 12
+```
+
 A simulação de console inclui duas plataformas sobrepostas em altura. Quando os pés cruzam ambas no mesmo quadro de queda, o personagem pousa na primeira superfície cruzada, independentemente da ordem das plataformas. Uma plataforma sem sobreposição horizontal não impede o pouso na seguinte.
 
 ## Como executar os testes

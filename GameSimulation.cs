@@ -5,9 +5,14 @@ namespace PlatformerGame
 {
     public static class GameSimulation
     {
+        internal const int DefaultFrameCount = 8;
+        internal const int MaxFrameCount = 600;
+
         public static void Run() => Run(Console.Out);
 
-        public static void Run(TextWriter output)
+        public static void Run(TextWriter output) => Run(output, DefaultFrameCount);
+
+        internal static void Run(TextWriter output, int frameCount)
         {
             output.WriteLine("2D Platformer C# simulation starting...");
 
@@ -20,7 +25,7 @@ namespace PlatformerGame
 
             output.WriteLine($"Initial Position: ({player.Position.X:F2}, {player.Position.Y:F2})");
 
-            for (int frame = 1; frame <= 8; frame++)
+            for (int frame = 1; frame <= frameCount; frame++)
             {
                 if (frame == 4)
                 {

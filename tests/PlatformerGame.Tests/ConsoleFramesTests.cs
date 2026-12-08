@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -66,7 +67,25 @@ namespace PlatformerGame.Tests
             using var process = Process.Start(start) ?? throw new InvalidOperationException("Console did not start.");
             var output = process.StandardOutput.ReadToEndAsync();
             var error = process.StandardError.ReadToEndAsync();
-            await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(15));
+            try
+            {
+                await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(15));
+            }
+            catch (TimeoutException)
+            {
+                try
+                {
+                    if (!process.HasExited) process.Kill(entireProcessTree: true);
+                    await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5));
+                }
+                catch (Exception cleanupError) when (
+                    cleanupError is InvalidOperationException or Win32Exception or
+                        NotSupportedException or TimeoutException)
+                {
+                    // The child may exit during cleanup. Keep the original test timeout.
+                }
+                throw;
+            }
             return (process.ExitCode, await output, await error);
         }
     }

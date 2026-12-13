@@ -50,6 +50,39 @@ namespace PlatformerGame.Tests
             Assert.Contains("--frames", result.Error);
         }
 
+        [Fact]
+        public async Task JumpFrameCanDemonstrateBufferingAndDisableJump()
+        {
+            var buffered = await RunConsole("--jump-frame", "3", "--frames", "4");
+            Assert.Equal(0, buffered.ExitCode);
+            Assert.Empty(buffered.Error);
+            Assert.Matches(@"(?m)^Frame 3: .*VerticalVelocity=-360[.,]00, Grounded=False, Landed=True\r?$", buffered.Output.TrimEnd());
+
+            var noJump = await RunConsole("--frames", "4", "--jump-frame", "0");
+            Assert.Equal(0, noJump.ExitCode);
+            Assert.Empty(noJump.Error);
+            Assert.Matches(@"(?m)^Frame 4: .*VerticalVelocity=0[.,]00, Grounded=True, Landed=True$", noJump.Output.TrimEnd());
+
+            var defaultJump = await RunConsole("--frames", "4");
+            Assert.Matches(@"(?m)^Frame 4: .*VerticalVelocity=-262[.,]00, Grounded=False, Landed=False$", defaultJump.Output.TrimEnd());
+        }
+
+        [Theory]
+        [InlineData("--frames", "2", "--jump-frame", "3")]
+        [InlineData("--jump-frame", "-1")]
+        [InlineData("--jump-frame", "9")]
+        [InlineData("--jump-frame", "1", "--jump-frame", "2")]
+        [InlineData("--frames", "2", "--frames", "2")]
+        [InlineData("--jump-frame")]
+        [InlineData("--jump-frame", "1", "--help")]
+        public async Task InvalidJumpOptionsDoNotRunSimulation(params string[] args)
+        {
+            var result = await RunConsole(args);
+            Assert.Equal(2, result.ExitCode);
+            Assert.Empty(result.Output);
+            Assert.Contains("--jump-frame", result.Error);
+        }
+
         private static async Task<(int ExitCode, string Output, string Error)> RunConsole(params string[] args)
         {
             var app = typeof(GameSimulation).Assembly.Location;

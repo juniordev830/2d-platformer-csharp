@@ -7,12 +7,13 @@ namespace PlatformerGame
     {
         internal const int DefaultFrameCount = 8;
         internal const int MaxFrameCount = 600;
+        internal const int DefaultJumpFrame = 4;
 
         public static void Run() => Run(Console.Out);
 
-        public static void Run(TextWriter output) => Run(output, DefaultFrameCount);
+        public static void Run(TextWriter output) => Run(output, DefaultFrameCount, DefaultJumpFrame);
 
-        internal static void Run(TextWriter output, int frameCount)
+        internal static void Run(TextWriter output, int frameCount, int jumpFrame)
         {
             output.WriteLine("2D Platformer C# simulation starting...");
 
@@ -27,7 +28,7 @@ namespace PlatformerGame
 
             for (int frame = 1; frame <= frameCount; frame++)
             {
-                if (frame == 4)
+                if (frame == jumpFrame)
                 {
                     player.Jump();
                 }

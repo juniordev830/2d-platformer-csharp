@@ -49,6 +49,17 @@ Sem argumentos, são exibidos oito quadros. Para observar outro intervalo, passe
 dotnet run --project PlatformerGame.csproj -- --frames 12
 ```
 
+Use `--jump-frame N` para mudar o quadro em que o salto é solicitado. Por
+exemplo, no quadro 3 o comando chega antes do pouso e usa o buffer de salto.
+Com `--jump-frame 0`, nenhum salto é solicitado, o que permite comparar as duas
+trajetórias. Sem a opção, o comando continua no quadro 4. Um quadro explícito
+diferente de zero deve estar dentro do intervalo da simulação.
+
+```bash
+dotnet run --project PlatformerGame.csproj -- --frames 5 --jump-frame 3
+dotnet run --project PlatformerGame.csproj -- --frames 5 --jump-frame 0
+```
+
 A simulação de console inclui duas plataformas sobrepostas em altura. Quando os pés cruzam ambas no mesmo quadro de queda, o personagem pousa na primeira superfície cruzada, independentemente da ordem das plataformas. Uma plataforma sem sobreposição horizontal não impede o pouso na seguinte.
 
 ## Como executar os testes

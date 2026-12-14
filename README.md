@@ -60,7 +60,7 @@ dotnet run --project PlatformerGame.csproj -- --frames 5 --jump-frame 3
 dotnet run --project PlatformerGame.csproj -- --frames 5 --jump-frame 0
 ```
 
-A simulação de console inclui duas plataformas sobrepostas em altura. Quando os pés cruzam ambas no mesmo quadro de queda, o personagem pousa na primeira superfície cruzada, independentemente da ordem das plataformas. Uma plataforma sem sobreposição horizontal não impede o pouso na seguinte.
+A simulação de console inclui duas plataformas sobrepostas em altura. Quando os pés cruzam ambas no mesmo quadro de queda, o personagem pousa na primeira superfície cruzada, independentemente da ordem das plataformas. Uma plataforma sem sobreposição horizontal positiva, inclusive de largura zero, não impede o pouso na seguinte.
 
 ## Como executar os testes
 

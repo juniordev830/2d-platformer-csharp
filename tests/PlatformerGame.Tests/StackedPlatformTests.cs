@@ -47,6 +47,21 @@ namespace PlatformerGame.Tests
         }
 
         [Fact]
+        public void ZeroWidthSurfaceDoesNotInterceptFallOntoPlatform()
+        {
+            var player = new Player(10f, 0f);
+            var marker = new Rect(20f, 35f, 0f, 10f);
+            var surface = new Rect(0f, 38f, 100f, 0f);
+            var previousBottom = player.BoundingBox.Bottom;
+            player.ApplyGravity(0.1f);
+
+            Assert.False(player.TryLandOn(in marker, previousBottom));
+            Assert.False(player.IsGrounded);
+            Assert.True(player.TryLandOnFirst([marker, surface], previousBottom));
+            Assert.Equal(surface.Y, player.BoundingBox.Bottom);
+        }
+
+        [Fact]
         public void BufferedJumpFiresOnlyFromTheFirstCrossedSurface()
         {
             var player = new Player(10f, 0f);

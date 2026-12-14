@@ -136,8 +136,8 @@ namespace PlatformerGame
             OverlapsHorizontally(in platform);
 
         private bool OverlapsHorizontally(in Rect platform) =>
-            _boundingBox.Right > platform.X &&
-            _boundingBox.X < platform.Right;
+            MathF.Min(_boundingBox.Right, platform.Right) >
+            MathF.Max(_boundingBox.X, platform.X);
 
         private void LandOn(in Rect platform)
         {

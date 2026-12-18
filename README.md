@@ -17,6 +17,32 @@ Este repositório contém um protótipo de engine 2D com física básica, gravid
   - `Player` — posicionamento, velocidade, salto e estado do personagem
   - `GameSimulation` — fluxo principal de execução da simulação
 
+## Mapa de arquitetura
+
+<!-- mapa-arquitetura: referencia-2026-12-17 -->
+```mermaid
+flowchart TD
+  subgraph painel["2D PLATFORMER · SIMULAÇÃO NO CONSOLE"]
+    direction TB
+    entrada("Argumentos e saída<br/>Program.cs")
+    simulador("Simulação por quadros<br/>GameSimulation.cs")
+    jogador("Estado, gravidade e salto<br/>Player.cs")
+    caixa("Hitbox e plataformas<br/>Rect.cs")
+    vetor("Posição e velocidade<br/>Vector2D.cs")
+    entrada -->|inicia com quadros e salto| simulador
+    simulador -->|atualiza a física| jogador
+    simulador -->|define as plataformas| caixa
+    jogador -->|verifica pouso e colisão| caixa
+    jogador -->|representa posição e velocidade| vetor
+  end
+  style painel fill:#e4e8fb,stroke:#9b8cba,color:#232642
+  classDef card fill:#f1f3ff,stroke:#8b80ad,color:#222440,stroke-width:1.4px
+  class entrada,simulador,jogador,caixa,vetor card
+  linkStyle default stroke:#796394,stroke-width:1.5px
+```
+
+O [programa de console](Program.cs) chama a [simulação](GameSimulation.cs), que usa as [regras do jogador](Player.cs), [retângulos de colisão](Rect.cs) e [vetores](Vector2D.cs). A execução imprime quadros; não há renderização gráfica.
+
 ## Estrutura do projeto
 
 - `Program.cs` — entrada da aplicação

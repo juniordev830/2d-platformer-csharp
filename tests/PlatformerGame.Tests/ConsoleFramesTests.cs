@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using System.Text.Json;
 using Xunit;
 
 namespace PlatformerGame.Tests
@@ -81,6 +82,64 @@ namespace PlatformerGame.Tests
             Assert.Equal(2, result.ExitCode);
             Assert.Empty(result.Output);
             Assert.Contains("--jump-frame", result.Error);
+        }
+
+        [Theory]
+        [InlineData(3, "3,100.00,240.00,-360.00,false,true")]
+        [InlineData(0, "3,100.00,240.00,0.00,true,true")]
+        public async Task CsvMatchesSimulationAndOmitsConsoleProse(int jump, string landing)
+        {
+            var result = await RunConsole("--csv", "--frames", "4", "--jump-frame", jump.ToString());
+            Assert.Equal(0, result.ExitCode);
+            Assert.Empty(result.Error);
+            var rows = result.Output.TrimEnd().Split('\n');
+            Assert.Equal(5, rows.Length);
+            Assert.Equal("frame,x,y,vertical_velocity,grounded,landed", rows[0].TrimEnd());
+            Assert.Equal("1,100.00,209.80,98.00,false,false", rows[1].TrimEnd());
+            Assert.Equal(landing, rows[3].TrimEnd());
+            Assert.StartsWith("4,", rows[4]);
+        }
+
+        [Theory]
+        [InlineData("--csv", "--csv")]
+        [InlineData("--csv", "--frames", "0")]
+        public async Task CsvRejectsInvalidArgumentsWithoutPartialRows(params string[] args)
+        {
+            var result = await RunConsole(args);
+            Assert.Equal(2, result.ExitCode);
+            Assert.Empty(result.Output);
+        }
+
+
+        [Theory]
+        [InlineData(0, true, 2)]
+        [InlineData(3, false, 1)]
+        public async Task SummaryAgreesWithFrameTrace(int jump, bool grounded, int contactFrames)
+        {
+            var result = await RunConsole("--frames", "4", "--jump-frame", jump.ToString(), "--summary");
+            Assert.Equal(0, result.ExitCode);
+            Assert.Empty(result.Error);
+            using var document = JsonDocument.Parse(result.Output);
+            var summary = document.RootElement;
+            Assert.Equal(4, summary.GetProperty("frames").GetInt32());
+            Assert.Equal(contactFrames, summary.GetProperty("contactFrames").GetInt32());
+            Assert.Equal(grounded, summary.GetProperty("grounded").GetBoolean());
+            var csv = await RunConsole("--csv", "--frames", "4", "--jump-frame", jump.ToString());
+            var last = csv.Output.Trim().Split('\n')[^1].TrimEnd().Split(',');
+            Assert.Equal(float.Parse(last[2], System.Globalization.CultureInfo.InvariantCulture),
+                summary.GetProperty("y").GetSingle(), 2);
+            Assert.Equal(float.Parse(last[3], System.Globalization.CultureInfo.InvariantCulture),
+                summary.GetProperty("verticalVelocity").GetSingle(), 2);
+        }
+
+        [Theory]
+        [InlineData("--csv", "--summary")]
+        [InlineData("--summary", "--summary")]
+        public async Task SummaryRejectsConflictingFormats(string first, string second)
+        {
+            var result = await RunConsole(first, second);
+            Assert.Equal(2, result.ExitCode);
+            Assert.Empty(result.Output);
         }
 
         private static async Task<(int ExitCode, string Output, string Error)> RunConsole(params string[] args)

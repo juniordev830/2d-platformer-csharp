@@ -6,7 +6,7 @@ namespace PlatformerGame
     internal static class Program
     {
         private const string Usage =
-            "Usage: PlatformerGame [--frames N] [--jump-frame N] or --help. " +
+            "Usage: PlatformerGame [--frames N] [--jump-frame N] [--csv | --summary] or --help. " +
             "Frames: 1-600 (default 8). Jump frame: 0 to disable, otherwise a frame in the run (default 4).";
 
         private static int Main(string[] args)
@@ -19,8 +19,16 @@ namespace PlatformerGame
 
             int? frameCount = null;
             int? jumpFrame = null;
-            for (int i = 0; i < args.Length; i += 2)
+            var format = SimulationFormat.Text;
+            for (int i = 0; i < args.Length;)
             {
+                if (args[i] is "--csv" or "--summary")
+                {
+                    if (format != SimulationFormat.Text) return InvalidArguments();
+                    format = args[i] == "--csv" ? SimulationFormat.Csv : SimulationFormat.Summary;
+                    i++;
+                    continue;
+                }
                 if (i + 1 >= args.Length ||
                     !int.TryParse(args[i + 1], NumberStyles.None, CultureInfo.InvariantCulture, out var number))
                 {
@@ -38,6 +46,7 @@ namespace PlatformerGame
                     default:
                         return InvalidArguments();
                 }
+                i += 2;
             }
 
             var frames = frameCount ?? GameSimulation.DefaultFrameCount;
@@ -46,7 +55,7 @@ namespace PlatformerGame
                 return InvalidArguments();
             }
 
-            GameSimulation.Run(Console.Out, frames, jumpFrame ?? GameSimulation.DefaultJumpFrame);
+            GameSimulation.Run(Console.Out, frames, jumpFrame ?? GameSimulation.DefaultJumpFrame, format);
             return 0;
         }
 

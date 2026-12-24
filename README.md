@@ -24,21 +24,20 @@ Este repositório contém um protótipo de engine 2D com física básica, gravid
 flowchart TD
   subgraph painel["2D PLATFORMER · SIMULAÇÃO NO CONSOLE"]
     direction TB
-    entrada("Argumentos e saída<br/>Program.cs")
-    simulador("Simulação por quadros<br/>GameSimulation.cs")
+    entrada("Argumentos e seleção de formato<br/>Program.cs")
+    simulador("Simulação e texto/CSV/JSON<br/>GameSimulation.cs")
     jogador("Estado, gravidade e salto<br/>Player.cs")
     caixa("Hitbox e plataformas<br/>Rect.cs")
     vetor("Posição e velocidade<br/>Vector2D.cs")
-    entrada -->|inicia com quadros e salto| simulador
-    simulador -->|atualiza a física| jogador
-    simulador -->|define as plataformas| caixa
-    jogador -->|verifica pouso e colisão| caixa
-    jogador -->|representa posição e velocidade| vetor
+    entrada --> simulador --> jogador
+    simulador --> caixa
+    jogador --> caixa
+    jogador --> vetor
   end
   style painel fill:#e4e8fb,stroke:#9b8cba,color:#232642
   classDef card fill:#f1f3ff,stroke:#8b80ad,color:#222440,stroke-width:1.4px
   class entrada,simulador,jogador,caixa,vetor card
-  linkStyle default stroke:#796394,stroke-width:1.5px
+  linkStyle default stroke:#51466e,stroke-width:2px
 ```
 
 O [programa de console](Program.cs) chama a [simulação](GameSimulation.cs), que usa as [regras do jogador](Player.cs), [retângulos de colisão](Rect.cs) e [vetores](Vector2D.cs). A execução imprime quadros; não há renderização gráfica.
@@ -87,6 +86,26 @@ dotnet run --project PlatformerGame.csproj -- --frames 5 --jump-frame 0
 ```
 
 A simulação de console inclui duas plataformas sobrepostas em altura. Quando os pés cruzam ambas no mesmo quadro de queda, o personagem pousa na primeira superfície cruzada, independentemente da ordem das plataformas. Uma plataforma sem sobreposição horizontal positiva, inclusive de largura zero, não impede o pouso na seguinte.
+
+Para comparar trajetórias em planilhas e scripts, acrescente `--csv`:
+
+```bash
+dotnet run --project PlatformerGame.csproj -- --frames 4 --jump-frame 3 --csv
+```
+
+A saída contém somente o cabeçalho e uma linha por quadro. As colunas
+são `frame,x,y,vertical_velocity,grounded,landed`; números usam ponto
+decimal independentemente do idioma do sistema. A física e as opções
+de salto são as mesmas do modo texto. O comando não cria arquivos.
+
+Para comparar resultados sem imprimir todos os quadros, use `--summary` (JSON).
+Retorna a quantidade de quadros, quantos quadros resolveram contato com uma
+plataforma (`contactFrames`, não o número de saltos), posição final, velocidade
+vertical e estado no chão. Não combine com `--csv`.
+
+```bash
+dotnet run --project PlatformerGame.csproj -- --frames 4 --jump-frame 3 --summary
+```
 
 ## Como executar os testes
 

@@ -16,7 +16,7 @@ Registrar o resultado dos testes no PR e conferir se a execução do GitHub Acti
 
 ## Revisão de casos críticos
 
-Cobrir gravidade e salto com passos de tempo variáveis, colisão por bordas/cantos, velocidades extremas e penetração em blocos.
+Cobrir gravidade e salto com passos de tempo variáveis, colisão por bordas/cantos, AABB de área zero ou limites colapsados por arredondamento, velocidades extremas e penetração em blocos.
 
 ## Limites e próxima entrega
 

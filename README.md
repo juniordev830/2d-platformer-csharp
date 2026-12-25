@@ -4,7 +4,7 @@
 
 ## Visão geral
 
-Este repositório contém um protótipo de engine 2D com física básica, gravidade, salto e detecção de colisão por bounding box (AABB). O projeto foi implementado em C# com .NET 8 e serve como estudo de mecânica de jogo, otimização de hot path e lógica de colisão.
+A versão local 0.1.0 deste repositório contém um protótipo de engine 2D com física básica, gravidade, salto e detecção de colisão por bounding box (AABB). O projeto foi implementado em C# com .NET 8 e serve como estudo de mecânica de jogo, otimização de hot path e lógica de colisão.
 
 ## Tecnologias e arquitetura
 
@@ -30,7 +30,7 @@ flowchart TD
     caixa("Hitbox e plataformas<br/>Rect.cs")
     vetor("Posição e velocidade<br/>Vector2D.cs")
     entrada --> simulador --> jogador
-    simulador --> caixa
+    simulador -->|plataformas e contato| caixa
     jogador --> caixa
     jogador --> vetor
   end
@@ -106,6 +106,36 @@ vertical e estado no chão. Não combine com `--csv`.
 ```bash
 dotnet run --project PlatformerGame.csproj -- --frames 4 --jump-frame 3 --summary
 ```
+
+## Precisão das colisões
+
+`Rect.Intersects` exige uma interseção de largura e altura estritamente
+positivas. Retângulos de área zero, contatos apenas de borda e dimensões
+que se tornam indistinguíveis pela precisão de `float` não contam como
+colisões AABB. Isso não altera a regra de pouso unidirecional: uma
+plataforma com largura representável positiva pode ter altura zero e
+continuar sendo uma superfície de pouso.
+
+## Pacote de validação local
+
+Requer SDK .NET 8 e Python 3 para montar o ZIP; a execução da DLL necessita
+apenas do runtime .NET 8 instalado separadamente.
+
+```bash
+dotnet publish PlatformerGame.csproj -c Release --no-self-contained -p:UseAppHost=false -o /tmp/platformer-publicado
+python3 tools/package_release.py /tmp/platformer-publicado platformer-0.1.0.zip
+python3 tools/test_package.py platformer-0.1.0.zip
+```
+
+O pacote inclui somente a DLL da aplicação, metadados do runtime, fontes,
+testes e documentação explicitamente selecionados; não inclui .NET ou
+pacotes de teste. O manifesto SHA-256 permite conferir o conteúdo e a
+CI compara duas construções no mesmo ambiente. O script não sobrescreve
+arquivos existentes. Extraia em uma pasta nova e execute
+`dotnet app/PlatformerGame.dll --summary`; preserve o ZIP da versão
+anterior para retorno. Não existe licença autoral explícita neste
+repositório; distribuição comercial permanece pendente de decisão do
+proprietário. Nenhuma publicação automática é realizada.
 
 ## Como executar os testes
 

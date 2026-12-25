@@ -34,3 +34,12 @@ jobs:
           fi
       - run: dotnet build --configuration Release --no-restore
       - run: dotnet test tests/PlatformerGame.Tests/PlatformerGame.Tests.csproj --configuration Release
+      - name: Validate reproducible local package
+        shell: bash
+        run: |
+          dotnet publish PlatformerGame.csproj -c Release --no-self-contained -p:UseAppHost=false -o "$RUNNER_TEMP/platformer"
+          python3 tools/package_release.py "$RUNNER_TEMP/platformer" "$RUNNER_TEMP/first.zip"
+          dotnet publish PlatformerGame.csproj -c Release --no-self-contained -p:UseAppHost=false -o "$RUNNER_TEMP/platformer"
+          python3 tools/package_release.py "$RUNNER_TEMP/platformer" "$RUNNER_TEMP/second.zip"
+          cmp "$RUNNER_TEMP/first.zip" "$RUNNER_TEMP/second.zip"
+          python3 tools/test_package.py "$RUNNER_TEMP/first.zip"

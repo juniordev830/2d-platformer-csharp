@@ -54,9 +54,7 @@ namespace PlatformerGame
 
         /// <summary>Returns true only when the rectangles overlap with positive area.</summary>
         public bool Intersects(in Rect other) =>
-            X < other.Right &&
-            Right > other.X &&
-            Y < other.Bottom &&
-            Bottom > other.Y;
+            MathF.Min(Right, other.Right) > MathF.Max(X, other.X) &&
+            MathF.Min(Bottom, other.Bottom) > MathF.Max(Y, other.Y);
     }
 }

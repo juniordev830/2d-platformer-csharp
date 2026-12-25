@@ -34,6 +34,28 @@ namespace PlatformerGame.Tests
             Assert.False(first.Intersects(in touching));
         }
 
+        [Theory]
+        [InlineData(0f, 4f)]
+        [InlineData(4f, 0f)]
+        [InlineData(0f, 0f)]
+        public void RectanglesWithNoAreaNeverIntersect(float width, float height)
+        {
+            var outer = new Rect(0f, 0f, 10f, 10f);
+            var marker = new Rect(3f, 3f, width, height);
+            Assert.False(outer.Intersects(in marker));
+            Assert.False(marker.Intersects(in outer));
+        }
+
+        [Fact]
+        public void RoundedBoundsWithNoRepresentableAreaNeverIntersect()
+        {
+            var outer = new Rect(1e10f - 4096f, 0f, 8192f, 10f);
+            var collapsed = new Rect(1e10f, 3f, 1f, 2f);
+            Assert.Equal(collapsed.X, collapsed.Right);
+            Assert.False(outer.Intersects(in collapsed));
+            Assert.False(collapsed.Intersects(in outer));
+        }
+
         [Fact]
         public void RectangleRejectsNegativeDimensions()
         {
